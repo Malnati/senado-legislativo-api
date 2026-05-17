@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Malnati APIs Públicas: Senado Legislativo API. Swagger para andamento de matérias, comissões e processos legislativos.">
+  <title>Malnati · Senado Legislativo API</title>
+  <link rel="icon" href="data:,">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <main class="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.25),transparent_34rem),radial-gradient(circle_at_top_right,rgba(20,184,166,0.18),transparent_30rem)]">
+    <section class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <header class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div class="space-y-4">
+          <p class="text-sm font-semibold uppercase tracking-[0.28em] text-cyan-300">Malnati · APIs Públicas</p>
+          <div class="space-y-3">
+            <h1 class="max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-5xl">Senado Legislativo API</h1>
+            <p class="max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">Swagger para andamento de matérias, comissões e processos legislativos.</p>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 shadow-2xl shadow-slate-950/30 backdrop-blur">
+          <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Categoria</p>
+          <p class="mt-1 text-lg font-semibold text-white">Legislativo federal</p>
+        </div>
+      </header>
+
+      <section class="grid gap-4 md:grid-cols-2">
+        <a href="https://legis.senado.leg.br" target="_blank" rel="noreferrer" class="rounded-3xl border border-white/10 bg-white/10 p-5 shadow-2xl shadow-slate-950/30 backdrop-blur transition hover:bg-white/15">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Portal</p>
+          <p class="mt-2 break-all text-base font-semibold text-white">https://legis.senado.leg.br</p>
+        </a>
+        <a href="https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html" target="_blank" rel="noreferrer" class="rounded-3xl border border-white/10 bg-white/10 p-5 shadow-2xl shadow-slate-950/30 backdrop-blur transition hover:bg-white/15">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-slate-400">Documentação</p>
+          <p class="mt-2 break-all text-base font-semibold text-white">https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html</p>
+        </a>
+      </section>
+
+      <section class="rounded-3xl border border-white/10 bg-white/95 p-5 text-slate-950 shadow-2xl shadow-slate-950/40 sm:p-6 lg:p-8">
+        <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.22em] text-blue-600">Consulta</p>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">Executor de requisição</h2>
+          </div>
+          <p class="rounded-full border bg-cyan-50 text-cyan-700 border-cyan-200 px-4 py-2 text-sm font-bold">100% browser</p>
+        </div>
+        <form id="queryForm" class="grid gap-4" novalidate>
+          <div>
+            <label class="text-sm font-semibold text-slate-700" for="actionSelect">Ação</label>
+            <select id="actionSelect" class="mt-2 h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-base font-semibold text-slate-950 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-cyan-100"></select>
+          </div>
+          <div id="fields" class="grid gap-4 md:grid-cols-2"></div>
+          <button id="submitButton" type="submit" class="h-13 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-lg transition focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-400 bg-cyan-500 hover:bg-cyan-400 text-slate-950 focus:ring-cyan-300">Executar consulta</button>
+        </form>
+        <div id="feedback" class="mt-4 hidden rounded-2xl border px-4 py-3 text-sm font-medium"></div>
+      </section>
+
+      <section id="resultArea" class="hidden rounded-3xl border border-white/10 bg-white/95 p-5 text-slate-950 shadow-2xl shadow-slate-950/30 sm:p-6 lg:p-8">
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.22em] text-blue-600">Resultado</p>
+            <h2 id="resultTitle" class="mt-2 text-2xl font-bold tracking-tight text-slate-950">Resposta</h2>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="copyButton" type="button" class="rounded-2xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-slate-800">Copiar JSON</button>
+            <button id="clearButton" type="button" class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50">Limpar</button>
+          </div>
+        </div>
+        <div id="cards" class="mb-5 grid gap-3 sm:grid-cols-3"></div>
+        <pre id="rawJson" class="max-h-[34rem] overflow-auto rounded-2xl border border-slate-200 bg-slate-950 p-4 text-xs leading-6 text-cyan-50"></pre>
+      </section>
+
+      <footer class="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm font-semibold text-slate-300 backdrop-blur">
+        Malnati · Portal público estático · Sem backend ou armazenamento de dados
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const service = {"repo": "senado-legislativo-api", "title": "Senado Legislativo API", "category": "Legislativo federal", "tagline": "Swagger para andamento de matérias, comissões e processos legislativos.", "docs": "https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html", "site": "https://legis.senado.leg.br", "accent": "cyan", "actions": [{"label": "Abrir Swagger", "type": "open", "url": "https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html", "fields": []}]};
+    const actionSelect = document.getElementById('actionSelect');
+    const fields = document.getElementById('fields');
+    const form = document.getElementById('queryForm');
+    const feedback = document.getElementById('feedback');
+    const resultArea = document.getElementById('resultArea');
+    const resultTitle = document.getElementById('resultTitle');
+    const rawJson = document.getElementById('rawJson');
+    const cards = document.getElementById('cards');
+    const copyButton = document.getElementById('copyButton');
+    const clearButton = document.getElementById('clearButton');
+    const submitButton = document.getElementById('submitButton');
+    let currentResult = null;
+
+    const onlyDigits = value => String(value || '').replace(/\D/g, '');
+    const formatCnpj = value => onlyDigits(value).slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+    const formatCep = value => onlyDigits(value).slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2');
+    const encodeValue = value => encodeURIComponent(String(value || '').trim());
+    const sanitize = (value, mask) => mask === 'cnpj' || mask === 'cep' ? onlyDigits(value) : String(value || '').trim();
+    const selectedAction = () => service.actions[Number(actionSelect.value || 0)];
+
+    const showFeedback = (message, type = 'error') => {
+      const styles = { error: 'border-red-200 bg-red-50 text-red-700', info: 'border-blue-200 bg-blue-50 text-blue-700', success: 'border-emerald-200 bg-emerald-50 text-emerald-700' };
+      feedback.className = `mt-4 rounded-2xl border px-4 py-3 text-sm font-medium ${styles[type]}`;
+      feedback.textContent = message;
+      feedback.classList.remove('hidden');
+    };
+
+    const hideFeedback = () => {
+      feedback.classList.add('hidden');
+      feedback.textContent = '';
+    };
+
+    const fillTemplate = (template, action) => String(template || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => {
+      const field = (action.fields || []).find(item => item.id === key);
+      const input = document.getElementById(`field-${key}`);
+      return encodeValue(sanitize(input && input.value, field && field.mask));
+    });
+
+    const renderAction = () => {
+      const action = selectedAction();
+      fields.replaceChildren();
+      (action.fields || []).forEach(field => {
+        const label = document.createElement('label');
+        label.className = 'grid gap-2';
+        label.innerHTML = `<span class="text-sm font-semibold text-slate-700">${field.label}</span><input id="field-${field.id}" autocomplete="off" placeholder="${field.placeholder || ''}" class="h-12 rounded-2xl border border-slate-300 bg-white px-4 text-base font-semibold text-slate-950 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100">`;
+        fields.append(label);
+        const input = label.querySelector('input');
+        if (field.mask === 'cnpj') input.addEventListener('input', event => event.target.value = formatCnpj(event.target.value));
+        if (field.mask === 'cep') input.addEventListener('input', event => event.target.value = formatCep(event.target.value));
+      });
+      submitButton.textContent = action.type === 'open' ? 'Abrir recurso' : 'Executar consulta';
+    };
+
+    const buildHeaders = action => {
+      const headers = { Accept: 'application/json,text/plain,*/*' };
+      (action.headers || []).forEach(item => {
+        const value = document.getElementById(`field-${item.field}`)?.value.trim();
+        if (value) headers[item.name] = `${item.prefix || ''}${value}`;
+      });
+      return headers;
+    };
+
+    const toResult = value => {
+      if (typeof value === 'string') return { texto: value };
+      return value;
+    };
+
+    const readResponse = async response => {
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { status: response.status, texto: text.slice(0, 12000) }; }
+    };
+
+    const countFields = value => {
+      if (Array.isArray(value)) return value.reduce((sum, item) => sum + countFields(item), 0);
+      if (value && typeof value === 'object') return Object.values(value).reduce((sum, item) => sum + countFields(item), 0);
+      return value === null || value === undefined || value === '' ? 0 : 1;
+    };
+
+    const renderCards = result => {
+      const size = JSON.stringify(result).length;
+      const entries = Array.isArray(result) ? result.length : result && typeof result === 'object' ? Object.keys(result).length : 1;
+      const data = [['Campos preenchidos', countFields(result)], ['Itens principais', entries], ['Tamanho JSON', `${size.toLocaleString('pt-BR')} bytes`]];
+      cards.replaceChildren(...data.map(([label, value]) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-4';
+        card.innerHTML = `<p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">${label}</p><p class="mt-2 break-words text-2xl font-bold text-slate-950">${value}</p>`;
+        return card;
+      }));
+    };
+
+    const renderResult = (title, result) => {
+      currentResult = toResult(result);
+      resultTitle.textContent = title;
+      rawJson.textContent = JSON.stringify(currentResult, null, 2);
+      renderCards(currentResult);
+      resultArea.classList.remove('hidden');
+    };
+
+    const execute = async action => {
+      const url = fillTemplate(action.url, action);
+      if (action.type === 'open') {
+        window.open(url, '_blank', 'noreferrer');
+        renderResult('URL gerada', { url });
+        showFeedback('Recurso aberto em nova aba.', 'success');
+        return;
+      }
+      submitButton.disabled = true;
+      submitButton.textContent = 'Consultando...';
+      try {
+        const options = { method: action.method || 'GET', headers: buildHeaders(action) };
+        if (action.body) {
+          options.body = fillTemplate(action.body, action);
+          options.headers['Content-Type'] = 'application/json';
+        }
+        const response = await fetch(url, options);
+        const result = await readResponse(response);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        renderResult(action.label, result);
+        showFeedback('Consulta concluída.', 'success');
+      } catch (error) {
+        showFeedback(`${error.message}. Se houver bloqueio de CORS/autenticação, use o link de documentação oficial acima.`, 'error');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = action.type === 'open' ? 'Abrir recurso' : 'Executar consulta';
+      }
+    };
+
+    service.actions.forEach((action, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = action.label;
+      actionSelect.append(option);
+    });
+
+    actionSelect.addEventListener('change', renderAction);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      hideFeedback();
+      execute(selectedAction());
+    });
+    copyButton.addEventListener('click', async () => {
+      if (!currentResult) return showFeedback('Nenhum resultado para copiar.', 'info');
+      await navigator.clipboard.writeText(JSON.stringify(currentResult, null, 2));
+      showFeedback('JSON copiado.', 'success');
+    });
+    clearButton.addEventListener('click', () => {
+      currentResult = null;
+      rawJson.textContent = '';
+      cards.replaceChildren();
+      resultArea.classList.add('hidden');
+      hideFeedback();
+    });
+    renderAction();
+  </script>
+</body>
+</html>
